@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso - Papelería El Trazo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 360px;
+            text-align: center;
+        }
+        h2 { color: #4a4a4a; margin-bottom: 8px; font-size: 1.6em; }
+        .subtitulo { color: #888; font-size: 0.85em; margin-bottom: 25px; }
+
+        .input-group { margin-bottom: 18px; text-align: left; }
+        label { display: block; margin-bottom: 5px; color: #555; font-size: 0.9em; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: #9face6; outline: none; }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            margin-top: 5px;
+            transition: background 0.3s, transform 0.1s;
+        }
+        button:hover  { background: #5b4cc4; }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #aaa; cursor: not-allowed; }
+
+        #mensaje {
+            margin-top: 18px;
+            font-weight: 600;
+            font-size: 0.95em;
+            min-height: 1.4em;
+            padding: 8px;
+            border-radius: 6px;
+        }
+        .msg-error   { color: #e74c3c; background: #ffeaea; }
+        .msg-exito   { color: #27ae60; background: #eafaf1; }
+        .msg-cargando{ color: #666; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2> Mi Papelería</h2>
+        <p class="subtitulo">Papelería El Trazo — Sistema de Almacén</p>
+
+        <div class="input-group">
+            <label for="user">Usuario</label>
+            <input type="text" id="user" placeholder="Ej: admin" autocomplete="username">
+        </div>
+        <div class="input-group">
+            <label for="pass">Contraseña</label>
+            <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password"
+                   onkeydown="if(event.key==='Enter') intentarLogin()">
+        </div>
+
+        <button id="btnLogin" onclick="intentarLogin()">Entrar al Sistema</button>
+        <div id="mensaje"></div>
+    </div>
+
+    <script>
+        async function intentarLogin() {
+            const username = document.getElementById('user').value.trim();
+            const password = document.getElementById('pass').value;
+            const mensajeDiv = document.getElementById('mensaje');
+            const btn = document.getElementById('btnLogin');
+
+            if (!username || !password) {
+                mostrarMensaje('Por favor completa usuario y contraseña.', 'error');
+                return;
+            }
+
+            // Deshabilitar botón mientras carga
+            btn.disabled = true;
+            mostrarMensaje('Verificando...', 'cargando');
+
+            const params = new URLSearchParams();
+            params.append('username', username);
+            params.append('password', password);
+
+            try {
+                const res = await fetch('http://localhost:8080/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+
+                const data = await res.json();  // Ahora la respuesta es JSON
+
+                if (res.ok && data.ok) {
+                    mostrarMensaje(data.mensaje, 'exito');
+                    sessionStorage.setItem('usuarioNombre', data.nombre);
+                    sessionStorage.setItem('usuarioRol', data.rol);
+                    sessionStorage.setItem('usuarioId', data.id);
+                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+                } else {
+                    mostrarMensaje(data.mensaje || '❌ Error al iniciar sesión.', 'error');
+                }
+
+            } catch (error) {
+                console.error(error);
+                mostrarMensaje('❌ No se pudo conectar al servidor. ¿Está corriendo Spring Boot?', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            const div = document.getElementById('mensaje');
+            div.textContent = texto;
+            div.className = '';
+            if (tipo === 'error')    div.classList.add('msg-error');
+            if (tipo === 'exito')    div.classList.add('msg-exito');
+            if (tipo === 'cargando') div.classList.add('msg-cargando');
+        }
+    </script>
+</body>
+</html>

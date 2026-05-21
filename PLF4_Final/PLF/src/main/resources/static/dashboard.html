@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Control - Papelería </title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--surface3:#2a2f47;
+            --border:rgba(255,255,255,.07);--accent:#6c8fff;--accent2:#a78bfa;
+            --green:#34d399;--red:#f87171;--yellow:#fbbf24;--orange:#fb923c;
+            --text:#e8eaf0;--muted:#6b7280;--nav-h:64px;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:0;z-index:200}
+        .nav-brand{display:flex;align-items:center;gap:10px;font-size:1.05em;font-weight:700;color:var(--text);margin-right:32px;white-space:nowrap}
+        .nav-brand .icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center}
+        .nav-links{display:flex;align-items:center;gap:2px;flex:1}
+        .nav-link{padding:7px 14px;border-radius:8px;font-size:.85em;font-weight:500;color:var(--muted);cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:6px;white-space:nowrap;border:none;background:none;font-family:'Outfit',sans-serif}
+        .nav-link:hover{color:var(--text);background:var(--surface2)}
+        .nav-link.active{color:var(--accent);background:rgba(108,143,255,.12)}
+        .nav-user{display:flex;align-items:center;gap:10px;margin-left:auto}
+        .user-chip{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:40px;padding:5px 14px 5px 6px}
+        .user-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:.82em;font-weight:700;color:white;text-transform:uppercase}
+        .user-name{font-size:.85em;font-weight:600}
+        .user-role-badge{font-size:.7em;color:var(--accent);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+        .btn-logout{padding:7px 14px;border-radius:8px;font-size:.82em;font-weight:500;color:var(--muted);background:none;border:1px solid var(--border);cursor:pointer;font-family:'Outfit',sans-serif;transition:all .18s;display:flex;align-items:center;gap:6px}
+        .btn-logout:hover{color:var(--red);border-color:var(--red)}
+        main{padding-top:calc(var(--nav-h) + 32px);padding-bottom:48px;max-width:1280px;margin:0 auto;padding-left:28px;padding-right:28px}
+        .section{display:none}
+        .section.active{display:block;animation:fadeUp .35s ease both}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+        .page-header{margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+        .page-title{font-size:1.5em;font-weight:700;letter-spacing:-.5px}
+        .page-title span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .page-subtitle{font-size:.85em;color:var(--muted);margin-top:3px}
+        .btn{padding:9px 18px;border-radius:9px;font-size:.85em;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .18s;display:inline-flex;align-items:center;gap:7px;border:none}
+        .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white}
+        .btn-primary:hover{opacity:.88}
+        .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+        .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+        .btn-danger{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+        .btn-danger:hover{background:rgba(248,113,113,.22)}
+        .btn-sm{padding:5px 12px;font-size:.78em}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+        .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 24px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+        .stat-card:hover{transform:translateY(-2px);border-color:rgba(108,143,255,.3)}
+        .stat-card.alert{border-top:2px solid var(--red)}
+        .stat-label{font-size:.72em;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px}
+        .stat-value{font-size:2.3em;font-weight:700;letter-spacing:-1px;line-height:1}
+        .stat-card.alert .stat-value{color:var(--red)}
+        .stat-sub{font-size:.78em;color:var(--muted);margin-top:7px}
+        .stat-icon{position:absolute;top:18px;right:20px;font-size:1.4em;opacity:.2}
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+        .card-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        .card-title{font-size:.95em;font-weight:600}
+        table{width:100%;border-collapse:collapse}
+        thead th{padding:10px 18px;text-align:left;font-size:.7em;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+        tbody td{padding:13px 18px;font-size:.86em;border-bottom:1px solid var(--border)}
+        tbody tr:last-child td{border-bottom:none}
+        tbody tr{transition:background .15s}
+        tbody tr:hover td{background:rgba(255,255,255,.025)}
+        .empty-row td{text-align:center;padding:40px;color:var(--muted);font-size:.85em}
+        .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.76em;font-weight:600}
+        .badge-ok{background:rgba(52,211,153,.12);color:var(--green)}
+        .badge-alert{background:rgba(248,113,113,.12);color:var(--red)}
+        .badge-in{background:rgba(52,211,153,.12);color:var(--green)}
+        .badge-out{background:rgba(251,146,60,.12);color:var(--orange)}
+        .badge-admin{background:rgba(108,143,255,.12);color:var(--accent)}
+        .badge-emp{background:rgba(167,139,250,.12);color:var(--accent2)}
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:500;display:none;align-items:center;justify-content:center}
+        .modal-overlay.open{display:flex}
+        .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:480px;padding:28px;animation:fadeUp .25s ease}
+        .modal h3{font-size:1.1em;font-weight:700;margin-bottom:20px}
+        .form-group{margin-bottom:16px}
+        .form-group label{display:block;font-size:.8em;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+        .form-control{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.9em;transition:border-color .2s}
+        .form-control:focus{outline:none;border-color:var(--accent)}
+        select.form-control option{background:var(--surface2)}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+        .msg{padding:10px 14px;border-radius:9px;font-size:.84em;font-weight:500;margin-bottom:14px;display:none}
+        .msg.error{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.2);display:block}
+        .msg.success{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.2);display:block}
+        .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+        .filter-select{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.83em;cursor:pointer}
+        .filter-select:focus{outline:none;border-color:var(--accent)}
+        .toggle{position:relative;display:inline-block;width:38px;height:22px}
+        .toggle input{opacity:0;width:0;height:0}
+        .toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--surface3);border-radius:22px;transition:.3s}
+        .toggle-slider:before{content:"";position:absolute;height:14px;width:14px;left:4px;bottom:4px;background:var(--muted);border-radius:50%;transition:.3s}
+        .toggle input:checked + .toggle-slider{background:rgba(52,211,153,.3)}
+        .toggle input:checked + .toggle-slider:before{background:var(--green);transform:translateX(16px)}
+        .tipo-tabs{display:flex;gap:8px;margin-bottom:16px}
+        .tipo-tab{flex:1;padding:10px;border-radius:10px;border:2px solid var(--border);background:none;color:var(--muted);font-family:'Outfit',sans-serif;font-size:.85em;font-weight:600;cursor:pointer;transition:all .2s;text-align:center}
+        .tipo-tab.active-in{border-color:var(--green);color:var(--green);background:rgba(52,211,153,.08)}
+        .tipo-tab.active-out{border-color:var(--orange);color:var(--orange);background:rgba(251,146,60,.08)}
+        .pos-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr);gap:18px;align-items:start}
+        .pos-search{display:flex;gap:10px;margin-bottom:16px}
+        .pos-search .form-control{flex:1}
+        .pos-results{display:grid;gap:10px}
+        .pos-product{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+        .pos-product:last-child{border-bottom:none}
+        .pos-meta{font-size:.78em;color:var(--muted);margin-top:3px}
+        .cart-row{display:grid;grid-template-columns:1fr 76px 92px auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+        .cart-row:last-child{border-bottom:none}
+        .cart-qty{width:76px;text-align:center}
+        .cart-total{font-size:1.7em;font-weight:700;text-align:right}
+        .sale-summary{margin-top:16px;padding:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-size:.86em;color:var(--text);display:none}
+        .toast{position:fixed;right:24px;bottom:24px;z-index:800;max-width:360px;padding:12px 16px;border-radius:10px;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.28);color:var(--red);font-size:.86em;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25);display:none}
+        .toast.show{display:block;animation:fadeUp .2s ease both}
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">
+        <div class="icon"></div>
+        Sistema Almacén
+    </div>
+    <div class="nav-links">
+        <button class="nav-link active" onclick="showSection('inicio')"> Inicio</button>
+        <button class="nav-link" onclick="showSection('productos')">Productos</button>
+        <button class="nav-link" onclick="showSection('movimientos')">Entradas / Salidas</button>
+        <button class="nav-link" onclick="showSection('pos')">Punto de Venta</button>
+        <button class="nav-link" data-admin-only onclick="showSection('reportes')">Reportes</button>
+        <button class="nav-link" data-admin-only onclick="showSection('categorias')">Categorías</button>
+        <button class="nav-link" data-admin-only onclick="showSection('usuarios')"> Roles / Usuarios</button>
+    </div>
+    <div class="nav-user">
+        <div class="user-chip">
+            <div class="user-avatar" id="user-initials">A</div>
+            <div>
+                <div class="user-name" id="user-nombre">—</div>
+                <div class="user-role-badge" id="user-rol"></div>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="cerrarSesion()">🚪 Salir</button>
+    </div>
+</nav>
+
+<main>
+
+<!-- INICIO -->
+<div id="section-inicio" class="section active">
+    <div class="page-header">
+        <div>
+            <div class="page-title">Bienvenido, <span id="header-nombre">—</span></div>
+            <div class="page-subtitle" id="header-fecha"></div>
+        </div>
+        <button class="btn btn-primary" onclick="showSection('movimientos')">+ Nueva Entrada</button>
+    </div>
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Productos</div><div class="stat-value" id="dash-total">—</div><div class="stat-sub">Artículos activos</div><div class="stat-icon">📦</div></div>
+        <div class="stat-card alert" id="dash-alert-card"><div class="stat-label">⚠ Stock Bajo</div><div class="stat-value" id="dash-bajo">—</div><div class="stat-sub" id="dash-bajo-nombres">—</div><div class="stat-icon">🔴</div></div>
+        <div class="stat-card"><div class="stat-label">Ventas del Día</div><div class="stat-value" id="dash-ventas">—</div><div class="stat-sub">Movimientos de salida</div><div class="stat-icon">💰</div></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Catálogo de Productos</span><span id="dash-updated" style="font-size:.75em;color:var(--muted)"></span></div>
+        <table><thead><tr><th>#</th><th>Producto</th><th>Categoría</th><th>Stock</th><th>Precio</th><th>Estado</th></tr></thead>
+        <tbody id="dash-tabla"><tr class="empty-row"><td colspan="6">Cargando...</td></tr></tbody></table>
+    </div>
+</div>
+
+<!-- PRODUCTOS -->
+<div id="section-productos" class="section">
+    <div class="page-header">
+        <div><div class="page-title"><span>Productos</span></div><div class="page-subtitle">Administra el catálogo de productos</div></div>
+        <div style="display:flex;gap:10px">
+            <div class="filters">
+                <select class="filter-select" id="prod-filtro-cat" onchange="cargarProductos()">
+                    <option value="">Todas las categorías</option>
+                </select>
+                <select class="filter-select" id="prod-filtro-stock" onchange="cargarProductos()">
+                    <option value="">Todo el stock</option>
+                    <option value="bajo">⚠ Stock bajo</option>
+                    <option value="ok">✓ Stock normal</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" data-admin-only onclick="abrirModalProducto()">+ Nuevo Producto</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Catálogo de Productos</span>
+            <span id="prod-count" style="font-size:.78em;color:var(--muted)"></span>
+        </div>
+        <table>
+            <thead><tr><th>#</th><th>Producto</th><th>Categoría</th><th>Stock</th><th>Stock Mín.</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="prod-tabla"><tr class="empty-row"><td colspan="8">Cargando...</td></tr></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ENTRADAS / SALIDAS -->
+<div id="section-movimientos" class="section">
+    <div class="page-header">
+        <div><div class="page-title"><span>Entradas / Salidas</span></div><div class="page-subtitle">Registra movimientos de stock</div></div>
+        <button class="btn btn-primary" onclick="abrirModalMovimiento()">+ Registrar Movimiento</button>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Historial de Movimientos</span>
+            <div class="filters">
+                <select class="filter-select" id="filtro-tipo" onchange="cargarMovimientos()">
+                    <option value="">Todos los tipos</option><option value="ENTRADA">Entradas</option><option value="SALIDA">Salidas</option>
+                </select>
+                <button class="btn btn-ghost btn-sm" onclick="cargarMovimientos()">↺ Actualizar</button>
+            </div>
+        </div>
+        <table><thead><tr><th>#</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Usuario</th><th>Nota</th><th>Fecha</th></tr></thead>
+        <tbody id="mov-tabla"><tr class="empty-row"><td colspan="7">Cargando...</td></tr></tbody></table>
+    </div>
+</div>
+
+<!-- PUNTO DE VENTA -->
+<div id="section-pos" class="section">
+    <div class="page-header">
+        <div><div class="page-title"><span>Punto de Venta</span></div><div class="page-subtitle">Busca productos, arma el carrito y confirma salidas de stock</div></div>
+    </div>
+    <div class="pos-layout">
+        <div class="card">
+            <div class="card-header"><span class="card-title">Buscar Productos</span></div>
+            <div style="padding:18px 20px">
+                <div class="pos-search">
+                    <input type="text" class="form-control" id="pos-busqueda" placeholder="Buscar por nombre..." oninput="buscarProductosPOS()">
+                    <button class="btn btn-ghost" onclick="buscarProductosPOS()">Buscar</button>
+                </div>
+                <div class="pos-results" id="pos-resultados">
+                    <div class="empty-row" style="padding:28px;text-align:center;color:var(--muted)">Escribe para buscar productos disponibles.</div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Carrito</span>
+                <button class="btn btn-ghost btn-sm" onclick="vaciarCarritoPOS()">Vaciar carrito</button>
+            </div>
+            <div style="padding:18px 20px">
+                <div id="pos-carrito">
+                    <div class="empty-row" style="padding:28px;text-align:center;color:var(--muted)">El carrito está vacío.</div>
+                </div>
+                <div style="margin-top:16px">
+                    <label style="display:block;font-size:.78em;color:var(--muted);font-weight:600;margin-bottom:6px">Método de pago</label>
+                    <select class="form-control" id="pos-metodo-pago">
+                        <option value="EFECTIVO">EFECTIVO</option>
+                        <option value="TARJETA">TARJETA</option>
+                        <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                    </select>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+                    <span style="color:var(--muted);font-weight:600">Total</span>
+                    <div class="cart-total" id="pos-total">$0.00</div>
+                </div>
+                <div class="msg" id="pos-msg"></div>
+                <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px" onclick="confirmarVentaPOS()">Confirmar venta</button>
+                <div class="sale-summary" id="pos-resumen"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- REPORTES -->
+<div id="section-reportes" class="section">
+    <div class="page-header">
+        <div><div class="page-title"><span>Reportes</span></div><div class="page-subtitle">Historial completo de movimientos</div></div>
+        <div class="filters">
+            <select class="filter-select" id="rep-filtro-tipo" onchange="cargarReportes()">
+                <option value="">Todos</option><option value="ENTRADA">Entradas</option><option value="SALIDA">Salidas</option>
+            </select>
+        </div>
+    </div>
+    <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-label">Total Entradas</div><div class="stat-value" style="color:var(--green)" id="rep-entradas">—</div><div class="stat-sub">Unidades ingresadas</div></div>
+        <div class="stat-card"><div class="stat-label">Total Salidas</div><div class="stat-value" style="color:var(--orange)" id="rep-salidas">—</div><div class="stat-sub">Unidades despachadas</div></div>
+        <div class="stat-card"><div class="stat-label">Total Movimientos</div><div class="stat-value" id="rep-total">—</div><div class="stat-sub">Registros en el sistema</div></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Detalle de Movimientos</span></div>
+        <table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Usuario</th><th>Nota</th></tr></thead>
+        <tbody id="rep-tabla"><tr class="empty-row"><td colspan="6">Cargando...</td></tr></tbody></table>
+    </div>
+</div>
+
+<!-- CATEGORÍAS -->
+<div id="section-categorias" class="section">
+    <div class="page-header">
+        <div><div class="page-title"><span>Categorías</span></div><div class="page-subtitle">Administra las categorías de productos</div></div>
+        <button class="btn btn-primary" data-admin-only onclick="abrirModalCategoria()">+ Nueva Categoría</button>
+    </div>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Categorías Registradas</span></div>
+        <table><thead><tr><th>#</th><th>Nombre</th><th>Acciones</th></tr></thead>
+        <tbody id="cat-tabla"><tr class="empty-row"><td colspan="3">Cargando...</td></tr></tbody></table>
+    </div>
+</div>
+
+<!-- USUARIOS -->
+<div id="section-usuarios" class="section">
+    <div class="page-header">
+        <div><div class="page-title"><span>Roles / Usuarios</span></div><div class="page-subtitle">Administra los accesos al sistema</div></div>
+        <button class="btn btn-primary" data-admin-only onclick="abrirModalUsuario()">+ Nuevo Usuario</button>
+    </div>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Usuarios del Sistema</span></div>
+        <table><thead><tr><th>#</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="usr-tabla"><tr class="empty-row"><td colspan="6">Cargando...</td></tr></tbody></table>
+    </div>
+</div>
+
+</main>
+
+<!-- Modal Producto -->
+<div class="modal-overlay" id="modal-producto">
+    <div class="modal" style="max-width:540px">
+        <h3 id="prod-modal-title">Nuevo Producto</h3>
+        <div class="msg" id="prod-msg"></div>
+        <input type="hidden" id="prod-id">
+        <div class="form-group">
+            <label>Nombre del producto</label>
+            <input type="text" class="form-control" id="prod-nombre" placeholder="Ej: Cuaderno Profesional">
+        </div>
+        <div class="form-group">
+            <label>Descripción (opcional)</label>
+            <input type="text" class="form-control" id="prod-descripcion" placeholder="Ej: Cuaderno de 100 hojas rayadas">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Categoría</label>
+                <select class="form-control" id="prod-categoria"></select>
+            </div>
+            <div class="form-group">
+                <label>Precio ($)</label>
+                <input type="number" class="form-control" id="prod-precio" min="0" step="0.01" placeholder="0.00">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Stock inicial</label>
+                <input type="number" class="form-control" id="prod-stock" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Stock mínimo <span style="color:var(--yellow);font-size:.85em">⚠ alerta</span></label>
+                <input type="number" class="form-control" id="prod-stock-minimo" min="0" placeholder="5">
+                <small style="color:var(--muted);font-size:.75em;margin-top:4px;display:block">Se activará la alerta cuando el stock baje de este valor</small>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-ghost" onclick="cerrarModal('modal-producto')">Cancelar</button>
+            <button class="btn btn-primary" onclick="guardarProducto()">Guardar Producto</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Movimiento -->
+<div class="modal-overlay" id="modal-movimiento">
+    <div class="modal">
+        <h3>Registrar Movimiento</h3>
+        <div class="tipo-tabs">
+            <button class="tipo-tab active-in" id="tab-entrada" onclick="setTipo('ENTRADA')"> Entrada de Stock</button>
+            <button class="tipo-tab" id="tab-salida" onclick="setTipo('SALIDA')">Salida / Venta</button>
+        </div>
+        <div class="msg" id="mov-msg"></div>
+        <input type="hidden" id="mov-tipo" value="ENTRADA">
+        <div class="form-group"><label>Producto</label><select class="form-control" id="mov-producto"></select></div>
+        <div class="form-row">
+            <div class="form-group"><label>Cantidad</label><input type="number" class="form-control" id="mov-cantidad" min="1" placeholder="0"></div>
+            <div class="form-group"><label>Stock actual</label><input type="text" class="form-control" id="mov-stock-actual" readonly style="opacity:.6"></div>
+        </div>
+        <div class="form-group"><label>Nota (opcional)</label><input type="text" class="form-control" id="mov-nota" placeholder="Ej: Compra a proveedor..."></div>
+        <div class="form-actions">
+            <button class="btn btn-ghost" onclick="cerrarModal('modal-movimiento')">Cancelar</button>
+            <button class="btn btn-primary" onclick="guardarMovimiento()">Registrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Categoría -->
+<div class="modal-overlay" id="modal-categoria">
+    <div class="modal">
+        <h3 id="cat-modal-title">Nueva Categoría</h3>
+        <div class="msg" id="cat-msg"></div>
+        <input type="hidden" id="cat-id">
+        <div class="form-group"><label>Nombre</label><input type="text" class="form-control" id="cat-nombre" placeholder="Ej: Escolar"></div>
+        <div class="form-actions">
+            <button class="btn btn-ghost" onclick="cerrarModal('modal-categoria')">Cancelar</button>
+            <button class="btn btn-primary" onclick="guardarCategoria()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Usuario -->
+<div class="modal-overlay" id="modal-usuario">
+    <div class="modal">
+        <h3 id="usr-modal-title">Nuevo Usuario</h3>
+        <div class="msg" id="usr-msg"></div>
+        <input type="hidden" id="usr-id">
+        <div class="form-row">
+            <div class="form-group"><label>Nombre completo</label><input type="text" class="form-control" id="usr-nombre" placeholder="Juan Pérez"></div>
+            <div class="form-group"><label>Usuario (login)</label><input type="text" class="form-control" id="usr-username" placeholder="juanp"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Contraseña</label><input type="password" class="form-control" id="usr-password" placeholder="••••••••"></div>
+            <div class="form-group"><label>Rol</label><select class="form-control" id="usr-rol"></select></div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-ghost" onclick="cerrarModal('modal-usuario')">Cancelar</button>
+            <button class="btn btn-primary" onclick="guardarUsuario()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast-msg"></div>
+
+<script>
+const API='http://localhost:8080/api';
+const usuarioId=sessionStorage.getItem('usuarioId');
+if(!usuarioId){
+    window.location.href='/Inicio.html';
+    throw new Error('Sesion no iniciada');
+}
+
+const nombre=sessionStorage.getItem('usuarioNombre')||'Usuario';
+const rol=(sessionStorage.getItem('usuarioRol')||'').toUpperCase();
+const usrId=parseInt(usuarioId||'0');
+const seccionesAdmin=['reportes','categorias','usuarios'];
+const mensajePermisos='No tienes permisos para realizar esta acción.';
+
+document.getElementById('user-nombre').textContent=nombre;
+document.getElementById('user-rol').textContent=rol||'SIN ROL';
+document.getElementById('header-nombre').textContent=nombre;
+document.getElementById('user-initials').textContent=nombre.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+const f=new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('header-fecha').textContent=f.charAt(0).toUpperCase()+f.slice(1);
+
+function esAdmin(){return rol==='ADMIN';}
+
+function mostrarAviso(txt){
+    const toast=document.getElementById('toast-msg');
+    toast.textContent=txt;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),3200);
+}
+
+function usuarioPuedeVerSeccion(id){
+    return esAdmin() || !seccionesAdmin.includes(id);
+}
+
+function validarAdmin(){
+    if(esAdmin()) return true;
+    mostrarAviso(mensajePermisos);
+    return false;
+}
+
+function aplicarPermisosPorRol(){
+    document.querySelectorAll('[data-admin-only]').forEach(el=>{
+        el.style.display=esAdmin()?'':'none';
+    });
+}
+
+async function leerRespuesta(r){
+    const txt=await r.text();
+    try{return txt?JSON.parse(txt):{};}catch(e){return {error:txt};}
+}
+
+async function fetchConRol(url, options = {}){
+    const headers=new Headers(options.headers||{});
+    const metodo=(options.method||'GET').toUpperCase();
+    const tieneBody=options.body!==undefined && options.body!==null;
+    if(tieneBody && !headers.has('Content-Type')) headers.set('Content-Type','application/json');
+    headers.set('X-User-Rol', rol);
+    return fetch(url,{...options,method:metodo,headers});
+}
+
+function manejar403(r, msgId){
+    if(r.status!==403) return false;
+    if(msgId) showMsg(msgId,mensajePermisos,'error');
+    else mostrarAviso(mensajePermisos);
+    return true;
+}
+
+function showSection(id){
+    if(!usuarioPuedeVerSeccion(id)){
+        mostrarAviso('Acceso denegado. No tienes permisos para ver esta sección.');
+        id='inicio';
+    }
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+    document.getElementById('section-'+id).classList.add('active');
+    ['inicio','productos','movimientos','pos','reportes','categorias','usuarios'].forEach((s,i)=>{
+        if(s===id) document.querySelectorAll('.nav-link')[i]?.classList.add('active');
+    });
+    if(id==='inicio') cargarDashboard();
+    if(id==='productos') cargarProductos();
+    if(id==='movimientos'){cargarMovimientos();cargarProductosSelect();}
+    if(id==='pos') buscarProductosPOS();
+    if(id==='reportes') cargarReportes();
+    if(id==='categorias') cargarCategorias();
+    if(id==='usuarios') cargarUsuarios();
+}
+
+aplicarPermisosPorRol();
+
+// ══════ PRODUCTOS ══════
+let categoriasCache=[];
+
+async function cargarProductos(){
+    try{
+        // Cargar categorías para el filtro si aún no están
+        if(!categoriasCache.length){
+            const rc=await fetchConRol(`${API}/categorias`);
+            categoriasCache=await rc.json();
+            const filtro=document.getElementById('prod-filtro-cat');
+            const actual=filtro.value;
+            filtro.innerHTML='<option value="">Todas las categorías</option>'+
+                categoriasCache.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+            filtro.value=actual;
+        }
+
+        const r=await fetchConRol(`${API}/productos`);
+        let data=await r.json();
+
+        // Aplicar filtros locales
+        const catId=document.getElementById('prod-filtro-cat').value;
+        const stockF=document.getElementById('prod-filtro-stock').value;
+        if(catId) data=data.filter(p=>p.categoria?.id==catId||p.categoriaId==catId);
+        if(stockF==='bajo') data=data.filter(p=>p.stock<=p.stockMinimo);
+        if(stockF==='ok')   data=data.filter(p=>p.stock>p.stockMinimo);
+
+        document.getElementById('prod-count').textContent=data.length+' producto'+(data.length!==1?'s':'');
+
+        document.getElementById('prod-tabla').innerHTML=data.length?data.map((p,i)=>`
+            <tr>
+                <td style="color:var(--muted)">${i+1}</td>
+                <td>
+                    <strong>${p.nombre}</strong>
+                    ${p.descripcion?`<div style="font-size:.78em;color:var(--muted);margin-top:2px">${p.descripcion}</div>`:''}
+                </td>
+                <td><span class="badge badge-emp">${p.categoria?.nombre||p.categoria||'—'}</span></td>
+                <td><strong style="color:${p.stock<=p.stockMinimo?'var(--red)':'var(--text)'}">${p.stock}</strong></td>
+                <td style="color:var(--muted)">${p.stockMinimo}</td>
+                <td>$${parseFloat(p.precio).toFixed(2)}</td>
+                <td><span class="badge ${p.stock<=p.stockMinimo?'badge-alert':'badge-ok'}">${p.stock<=p.stockMinimo?'⚠ Stock Bajo':'✓ Normal'}</span></td>
+                <td>
+                    ${esAdmin()?`<div style="display:flex;gap:6px">
+                        <button class="btn btn-ghost btn-sm" onclick='editarProducto(${JSON.stringify(p)})'>✏ Editar</button>
+                        <button class="btn btn-danger btn-sm" onclick="eliminarProducto(${p.id})">✕</button>
+                    </div>`:'Solo consulta'}
+                </td>
+            </tr>`).join(''):
+            '<tr class="empty-row"><td colspan="8">No hay productos. ¡Crea el primero!</td></tr>';
+    }catch(e){console.error(e);}
+}
+
+async function abrirModalProducto(){
+    if(!validarAdmin()) return;
+    // Cargar categorías para el select del modal
+    if(!categoriasCache.length){
+        const r=await fetchConRol(`${API}/categorias`);
+        categoriasCache=await r.json();
+    }
+    limpiarMsg('prod-msg');
+    document.getElementById('prod-id').value='';
+    document.getElementById('prod-nombre').value='';
+    document.getElementById('prod-descripcion').value='';
+    document.getElementById('prod-precio').value='';
+    document.getElementById('prod-stock').value='0';
+    document.getElementById('prod-stock-minimo').value='5';
+    document.getElementById('prod-stock').disabled=false;
+    document.getElementById('prod-modal-title').textContent='Nuevo Producto';
+    document.getElementById('prod-categoria').innerHTML=
+        categoriasCache.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+    abrirModal('modal-producto');
+}
+
+async function editarProducto(p){
+    if(!validarAdmin()) return;
+    if(!categoriasCache.length){
+        const r=await fetchConRol(`${API}/categorias`);
+        categoriasCache=await r.json();
+    }
+    limpiarMsg('prod-msg');
+    document.getElementById('prod-id').value=p.id;
+    document.getElementById('prod-nombre').value=p.nombre;
+    document.getElementById('prod-descripcion').value=p.descripcion||'';
+    document.getElementById('prod-precio').value=p.precio;
+    document.getElementById('prod-stock').value=p.stock;
+    document.getElementById('prod-stock').disabled=true; // Stock se maneja con movimientos
+    document.getElementById('prod-stock-minimo').value=p.stockMinimo;
+    document.getElementById('prod-modal-title').textContent='Editar Producto';
+    const catId=p.categoria?.id||p.categoriaId;
+    document.getElementById('prod-categoria').innerHTML=
+        categoriasCache.map(c=>`<option value="${c.id}" ${c.id==catId?'selected':''}>${c.nombre}</option>`).join('');
+    abrirModal('modal-producto');
+}
+
+async function guardarProducto(){
+    if(!validarAdmin()) return showMsg('prod-msg',mensajePermisos,'error');
+    const id          = document.getElementById('prod-id').value;
+    const nombre      = document.getElementById('prod-nombre').value.trim();
+    const descripcion = document.getElementById('prod-descripcion').value.trim();
+    const categoriaId = document.getElementById('prod-categoria').value;
+    const precio      = document.getElementById('prod-precio').value;
+    const stock       = document.getElementById('prod-stock').value;
+    const stockMinimo = document.getElementById('prod-stock-minimo').value;
+
+    if(!nombre)      return showMsg('prod-msg','El nombre es requerido.','error');
+    if(!categoriaId) return showMsg('prod-msg','Selecciona una categoría.','error');
+    if(!precio||parseFloat(precio)<0) return showMsg('prod-msg','El precio debe ser mayor o igual a 0.','error');
+    if(parseInt(stockMinimo)<0) return showMsg('prod-msg','El stock mínimo no puede ser negativo.','error');
+
+    const body={nombre,descripcion,categoriaId:parseInt(categoriaId),precio:parseFloat(precio),
+                stock:parseInt(stock),stockMinimo:parseInt(stockMinimo)};
+
+    try{
+        const r=await fetchConRol(id?`${API}/productos/${id}`:`${API}/productos`,{
+            method:id?'PUT':'POST',body:JSON.stringify(body)});
+        const d=await leerRespuesta(r);
+        if(manejar403(r,'prod-msg')) return;
+        if(!r.ok) return showMsg('prod-msg',d.error||'Error al guardar.','error');
+        showMsg('prod-msg',id?'Producto actualizado correctamente.':'Producto creado correctamente.','success');
+        setTimeout(()=>{cerrarModal('modal-producto');cargarProductos();cargarDashboard();},1100);
+    }catch(e){showMsg('prod-msg','Error de conexión.','error');}
+}
+
+async function eliminarProducto(id){
+    if(!validarAdmin()) return;
+    if(!confirm('¿Desactivar este producto del catálogo?')) return;
+    try{
+        const r=await fetchConRol(`${API}/productos/${id}`,{method:'DELETE'});
+        if(manejar403(r)) return;
+        cargarProductos();cargarDashboard();
+    }catch(e){}
+}
+
+async function cargarDashboard(){
+    try{
+        const[r1,r2]=await Promise.all([fetchConRol(`${API}/dashboard/resumen`),fetchConRol(`${API}/dashboard/productos`)]);
+        const res=await r1.json(),prods=await r2.json();
+        document.getElementById('dash-total').textContent=res.totalProductos;
+        document.getElementById('dash-bajo').textContent=res.stockBajoCount+' artículos';
+        document.getElementById('dash-bajo-nombres').textContent=res.stockBajoNombres||'—';
+        document.getElementById('dash-ventas').textContent='$'+parseFloat(res.ventasHoy||0).toLocaleString('es-MX',{minimumFractionDigits:2});
+        document.getElementById('dash-updated').textContent='Actualizado: '+new Date().toLocaleTimeString('es-MX');
+        if(res.stockBajoCount===0) document.getElementById('dash-alert-card').classList.remove('alert');
+        document.getElementById('dash-tabla').innerHTML=prods.map((p,i)=>`
+            <tr><td style="color:var(--muted)">${i+1}</td><td><strong>${p.nombre}</strong></td>
+            <td style="color:var(--muted)">${p.categoria}</td><td>${p.stock}</td>
+            <td>$${parseFloat(p.precio).toFixed(2)}</td>
+            <td><span class="badge ${p.stockBajo?'badge-alert':'badge-ok'}">${p.stockBajo?'⚠ Stock Bajo':'✓ Normal'}</span></td></tr>`).join('')||
+            '<tr class="empty-row"><td colspan="6">Sin productos.</td></tr>';
+    }catch(e){console.error(e)}
+}
+
+let productosCache=[];
+async function cargarProductosSelect(){
+    try{
+        const r=await fetchConRol(`${API}/productos`);
+        productosCache=await r.json();
+        const sel=document.getElementById('mov-producto');
+        sel.innerHTML=productosCache.map(p=>`<option value="${p.id}" data-stock="${p.stock}">${p.nombre} (Stock: ${p.stock})</option>`).join('');
+        actualizarStock();
+        sel.onchange=actualizarStock;
+    }catch(e){}
+}
+function actualizarStock(){
+    const sel=document.getElementById('mov-producto');
+    const opt=sel.options[sel.selectedIndex];
+    document.getElementById('mov-stock-actual').value=opt?opt.dataset.stock:'—';
+}
+
+async function cargarMovimientos(){
+    const tipo=document.getElementById('filtro-tipo').value;
+    try{
+        const r=await fetchConRol(`${API}/movimientos${tipo?'?tipo='+tipo:''}`);
+        const data=await r.json();
+        document.getElementById('mov-tabla').innerHTML=data.length?data.map((m,i)=>`
+            <tr><td style="color:var(--muted)">${i+1}</td><td><strong>${m.producto}</strong></td>
+            <td><span class="badge ${m.tipo==='ENTRADA'?'badge-in':'badge-out'}">${m.tipo}</span></td>
+            <td>${m.cantidad}</td><td style="color:var(--muted)">${m.usuario}</td>
+            <td style="color:var(--muted)">${m.nota||'—'}</td>
+            <td style="color:var(--muted);font-size:.82em">${fmtFecha(m.fecha)}</td></tr>`).join(''):
+            '<tr class="empty-row"><td colspan="7">No hay movimientos registrados.</td></tr>';
+    }catch(e){}
+}
+
+function setTipo(tipo){
+    document.getElementById('mov-tipo').value=tipo;
+    document.getElementById('tab-entrada').className='tipo-tab'+(tipo==='ENTRADA'?' active-in':'');
+    document.getElementById('tab-salida').className='tipo-tab'+(tipo==='SALIDA'?' active-out':'');
+}
+function abrirModalMovimiento(){
+    limpiarMsg('mov-msg');setTipo('ENTRADA');
+    document.getElementById('mov-cantidad').value='';
+    document.getElementById('mov-nota').value='';
+    cargarProductosSelect();abrirModal('modal-movimiento');
+}
+async function guardarMovimiento(){
+    const productoId=document.getElementById('mov-producto').value;
+    const cantidad=parseInt(document.getElementById('mov-cantidad').value);
+    const tipo=document.getElementById('mov-tipo').value;
+    const nota=document.getElementById('mov-nota').value;
+    if(!productoId||!cantidad||cantidad<1) return showMsg('mov-msg','Selecciona un producto y cantidad válida.','error');
+    try{
+        const r=await fetchConRol(`${API}/movimientos`,{method:'POST',
+            body:JSON.stringify({productoId,usuarioId:usrId,tipo,cantidad,nota})});
+        const d=await leerRespuesta(r);
+        if(manejar403(r,'mov-msg')) return;
+        if(!r.ok) return showMsg('mov-msg',d.error,'error');
+        showMsg('mov-msg',d.mensaje,'success');
+        setTimeout(()=>{cerrarModal('modal-movimiento');cargarMovimientos();cargarDashboard();},1200);
+    }catch(e){showMsg('mov-msg','Error de conexión.','error');}
+}
+
+let carritoPOS=[];
+let posTimer=null;
+
+function buscarProductosPOS(){
+    clearTimeout(posTimer);
+    posTimer=setTimeout(cargarProductosPOS,250);
+}
+
+async function cargarProductosPOS(){
+    const query=document.getElementById('pos-busqueda')?.value.trim()||'';
+    const cont=document.getElementById('pos-resultados');
+    if(!cont) return;
+    try{
+        const r=await fetchConRol(`${API}/pos/productos/buscar?query=${encodeURIComponent(query)}`);
+        const data=await leerRespuesta(r);
+        if(manejar403(r,'pos-msg')) return;
+        cont.innerHTML=data.length?data.map(p=>`
+            <div class="pos-product">
+                <div>
+                    <strong>${p.nombre}</strong>
+                    <div class="pos-meta">${p.categoria||'Sin categoría'} · Stock: ${p.stock} · $${parseFloat(p.precio).toFixed(2)}</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick='agregarProductoPOS(${JSON.stringify(p)})'>Agregar</button>
+            </div>`).join(''):
+            '<div class="empty-row" style="padding:28px;text-align:center;color:var(--muted)">No hay productos disponibles.</div>';
+    }catch(e){
+        cont.innerHTML='<div class="empty-row" style="padding:28px;text-align:center;color:var(--muted)">Error al buscar productos.</div>';
+    }
+}
+
+function agregarProductoPOS(p){
+    limpiarMsg('pos-msg');
+    const existente=carritoPOS.find(i=>i.id===p.id);
+    if(existente){
+        if(existente.cantidad>=existente.stock) return showMsg('pos-msg','No puedes vender más que el stock disponible.','error');
+        existente.cantidad++;
+    }else{
+        carritoPOS.push({...p,cantidad:1});
+    }
+    renderCarritoPOS();
+}
+
+function cambiarCantidadPOS(id,valor){
+    const item=carritoPOS.find(i=>i.id===id);
+    if(!item) return;
+    const cantidad=parseInt(valor||'1');
+    if(cantidad<1){
+        item.cantidad=1;
+        showMsg('pos-msg','La cantidad mínima es 1.','error');
+    }else if(cantidad>item.stock){
+        item.cantidad=item.stock;
+        showMsg('pos-msg','No puedes vender más que el stock disponible.','error');
+    }else{
+        item.cantidad=cantidad;
+        limpiarMsg('pos-msg');
+    }
+    renderCarritoPOS();
+}
+
+function quitarProductoPOS(id){
+    carritoPOS=carritoPOS.filter(i=>i.id!==id);
+    renderCarritoPOS();
+}
+
+function vaciarCarritoPOS(limpiar=true){
+    carritoPOS=[];
+    renderCarritoPOS();
+    if(limpiar) limpiarMsg('pos-msg');
+}
+
+function totalPOS(){
+    return carritoPOS.reduce((s,i)=>s+(parseFloat(i.precio)*i.cantidad),0);
+}
+
+function renderCarritoPOS(){
+    const cont=document.getElementById('pos-carrito');
+    if(!carritoPOS.length){
+        cont.innerHTML='<div class="empty-row" style="padding:28px;text-align:center;color:var(--muted)">El carrito está vacío.</div>';
+    }else{
+        cont.innerHTML=carritoPOS.map(i=>`
+            <div class="cart-row">
+                <div>
+                    <strong>${i.nombre}</strong>
+                    <div class="pos-meta">$${parseFloat(i.precio).toFixed(2)} · Stock: ${i.stock}</div>
+                </div>
+                <input class="form-control cart-qty" type="number" min="1" max="${i.stock}" value="${i.cantidad}" onchange="cambiarCantidadPOS(${i.id},this.value)">
+                <strong style="text-align:right">$${(parseFloat(i.precio)*i.cantidad).toFixed(2)}</strong>
+                <button class="btn btn-danger btn-sm" onclick="quitarProductoPOS(${i.id})">Quitar</button>
+            </div>`).join('');
+    }
+    document.getElementById('pos-total').textContent='$'+totalPOS().toFixed(2);
+}
+
+async function confirmarVentaPOS(){
+    limpiarMsg('pos-msg');
+    if(!usrId) return showMsg('pos-msg','No hay sesión activa. Vuelve a iniciar sesión.','error');
+    if(!carritoPOS.length) return showMsg('pos-msg','El carrito está vacío.','error');
+    const body={
+        usuarioId:usrId,
+        metodoPago:document.getElementById('pos-metodo-pago').value,
+        productos:carritoPOS.map(i=>({productoId:i.id,cantidad:i.cantidad}))
+    };
+    try{
+        const r=await fetchConRol(`${API}/pos/ventas`,{method:'POST',body:JSON.stringify(body)});
+        const d=await leerRespuesta(r);
+        if(manejar403(r,'pos-msg')) return;
+        if(!r.ok) return showMsg('pos-msg',d.error||'No se pudo registrar la venta.','error');
+        showMsg('pos-msg','Venta registrada correctamente.','success');
+        mostrarResumenVentaPOS(d);
+        vaciarCarritoPOS(false);
+        document.getElementById('pos-busqueda').value='';
+        cargarProductosPOS();
+        cargarDashboard();
+        if(document.getElementById('section-productos').classList.contains('active')) cargarProductos();
+    }catch(e){
+        showMsg('pos-msg','Error de conexión.','error');
+    }
+}
+
+function mostrarResumenVentaPOS(v){
+    const resumen=document.getElementById('pos-resumen');
+    resumen.style.display='block';
+    resumen.innerHTML=`
+        <strong>Venta #${v.ventaId}</strong><br>
+        ${fmtFecha(v.fecha)} · ${v.metodoPago} · ${v.usuario}<br>
+        Total: <strong>$${parseFloat(v.total).toFixed(2)}</strong>`;
+}
+
+async function cargarReportes(){
+    if(!validarAdmin()){showSection('inicio');return;}
+    const tipo=document.getElementById('rep-filtro-tipo').value;
+    try{
+        const r=await fetchConRol(`${API}/reportes/movimientos${tipo?'?tipo='+tipo:''}`);
+        const data=await leerRespuesta(r);
+        if(manejar403(r)) return;
+        document.getElementById('rep-entradas').textContent=data.filter(m=>m.tipo==='ENTRADA').reduce((s,m)=>s+m.cantidad,0).toLocaleString();
+        document.getElementById('rep-salidas').textContent=data.filter(m=>m.tipo==='SALIDA').reduce((s,m)=>s+m.cantidad,0).toLocaleString();
+        document.getElementById('rep-total').textContent=data.length.toLocaleString();
+        document.getElementById('rep-tabla').innerHTML=data.length?data.map(m=>`
+            <tr><td style="color:var(--muted);font-size:.82em">${fmtFecha(m.fecha)}</td>
+            <td><strong>${m.producto}</strong></td>
+            <td><span class="badge ${m.tipo==='ENTRADA'?'badge-in':'badge-out'}">${m.tipo}</span></td>
+            <td>${m.cantidad}</td><td style="color:var(--muted)">${m.usuario}</td>
+            <td style="color:var(--muted)">${m.nota||'—'}</td></tr>`).join(''):
+            '<tr class="empty-row"><td colspan="6">No hay movimientos.</td></tr>';
+    }catch(e){}
+}
+
+async function cargarCategorias(){
+    if(!validarAdmin()){showSection('inicio');return;}
+    try{
+        const r=await fetchConRol(`${API}/categorias`);
+        if(manejar403(r)) return;
+        const data=await r.json();
+        document.getElementById('cat-tabla').innerHTML=data.length?data.map((c,i)=>`
+            <tr><td style="color:var(--muted)">${i+1}</td><td><strong>${c.nombre}</strong></td>
+            <td><div style="display:flex;gap:8px">
+                <button class="btn btn-ghost btn-sm" data-admin-only onclick="editarCategoria(${c.id},'${c.nombre.replace(/'/g,"\\'")}')">✏ Editar</button>
+                <button class="btn btn-danger btn-sm" data-admin-only onclick="eliminarCategoria(${c.id})">✕ Eliminar</button>
+            </div></td></tr>`).join(''):
+            '<tr class="empty-row"><td colspan="3">Sin categorías.</td></tr>';
+        aplicarPermisosPorRol();
+    }catch(e){}
+}
+function abrirModalCategoria(){if(!validarAdmin()) return;limpiarMsg('cat-msg');document.getElementById('cat-id').value='';document.getElementById('cat-nombre').value='';document.getElementById('cat-modal-title').textContent='Nueva Categoría';abrirModal('modal-categoria');}
+function editarCategoria(id,nombre){if(!validarAdmin()) return;limpiarMsg('cat-msg');document.getElementById('cat-id').value=id;document.getElementById('cat-nombre').value=nombre;document.getElementById('cat-modal-title').textContent='Editar Categoría';abrirModal('modal-categoria');}
+async function guardarCategoria(){
+    if(!validarAdmin()) return showMsg('cat-msg',mensajePermisos,'error');
+    const id=document.getElementById('cat-id').value;
+    const nombre=document.getElementById('cat-nombre').value.trim();
+    if(!nombre) return showMsg('cat-msg','El nombre es requerido.','error');
+    try{
+        const r=await fetchConRol(id?`${API}/categorias/${id}`:`${API}/categorias`,{method:id?'PUT':'POST',body:JSON.stringify({nombre})});
+        const d=await leerRespuesta(r);
+        if(manejar403(r,'cat-msg')) return;
+        if(!r.ok) return showMsg('cat-msg',d.error,'error');
+        showMsg('cat-msg',id?'Categoría actualizada.':'Categoría creada.','success');
+        setTimeout(()=>{cerrarModal('modal-categoria');cargarCategorias();},1000);
+    }catch(e){showMsg('cat-msg','Error de conexión.','error');}
+}
+async function eliminarCategoria(id){
+    if(!validarAdmin()) return;
+    if(!confirm('¿Eliminar esta categoría?')) return;
+    try{const r=await fetchConRol(`${API}/categorias/${id}`,{method:'DELETE'});if(manejar403(r)) return;cargarCategorias();}catch(e){}
+}
+
+let rolesCache=[];
+async function cargarUsuarios(){
+    if(!validarAdmin()){showSection('inicio');return;}
+    try{
+        const[r1,r2]=await Promise.all([fetchConRol(`${API}/usuarios`),fetchConRol(`${API}/usuarios/roles`)]);
+        if(manejar403(r1)||manejar403(r2)) return;
+        const data=await r1.json();rolesCache=await r2.json();
+        document.getElementById('usr-tabla').innerHTML=data.length?data.map((u,i)=>`
+            <tr><td style="color:var(--muted)">${i+1}</td><td><strong>${u.nombre}</strong></td>
+            <td style="color:var(--muted)">@${u.username}</td>
+            <td><span class="badge ${u.rol==='ADMIN'?'badge-admin':'badge-emp'}">${u.rol}</span></td>
+            <td><label class="toggle" data-admin-only><input type="checkbox" ${u.activo?'checked':''} onchange="toggleUsuario(${u.id})"><span class="toggle-slider"></span></label></td>
+            <td><button class="btn btn-ghost btn-sm" data-admin-only onclick="editarUsuario(${u.id},'${u.nombre.replace(/'/g,"\\'")}',${u.rolId})">✏ Editar</button></td></tr>`).join(''):
+            '<tr class="empty-row"><td colspan="6">Sin usuarios.</td></tr>';
+        aplicarPermisosPorRol();
+    }catch(e){}
+}
+async function abrirModalUsuario(){
+    if(!validarAdmin()) return;
+    if(!rolesCache.length){const r=await fetchConRol(`${API}/usuarios/roles`);if(manejar403(r)) return;rolesCache=await r.json();}
+    limpiarMsg('usr-msg');document.getElementById('usr-id').value='';
+    ['usr-nombre','usr-username','usr-password'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('usr-username').disabled=false;
+    document.getElementById('usr-modal-title').textContent='Nuevo Usuario';
+    document.getElementById('usr-rol').innerHTML=rolesCache.map(r=>`<option value="${r.id}">${r.nombre}</option>`).join('');
+    abrirModal('modal-usuario');
+}
+function editarUsuario(id,nombre,rolId){
+    if(!validarAdmin()) return;
+    limpiarMsg('usr-msg');document.getElementById('usr-id').value=id;
+    document.getElementById('usr-nombre').value=nombre;
+    document.getElementById('usr-username').value='';
+    document.getElementById('usr-username').disabled=true;
+    document.getElementById('usr-password').value='';
+    document.getElementById('usr-modal-title').textContent='Editar Usuario';
+    document.getElementById('usr-rol').innerHTML=rolesCache.map(r=>`<option value="${r.id}" ${r.id===rolId?'selected':''}>${r.nombre}</option>`).join('');
+    abrirModal('modal-usuario');
+}
+async function guardarUsuario(){
+    if(!validarAdmin()) return showMsg('usr-msg',mensajePermisos,'error');
+    const id=document.getElementById('usr-id').value;
+    const nombre=document.getElementById('usr-nombre').value.trim();
+    const username=document.getElementById('usr-username').value.trim();
+    const password=document.getElementById('usr-password').value;
+    const rolId=document.getElementById('usr-rol').value;
+    if(!nombre) return showMsg('usr-msg','El nombre es requerido.','error');
+    if(!id&&(!username||!password)) return showMsg('usr-msg','Usuario y contraseña son requeridos.','error');
+    const body=id?{nombre,rolId:parseInt(rolId),...(password&&{password})}:{nombre,username,password,rolId:parseInt(rolId)};
+    try{
+        const r=await fetchConRol(id?`${API}/usuarios/${id}`:`${API}/usuarios`,{method:id?'PUT':'POST',body:JSON.stringify(body)});
+        const d=await leerRespuesta(r);
+        if(manejar403(r,'usr-msg')) return;
+        if(!r.ok) return showMsg('usr-msg',d.error,'error');
+        showMsg('usr-msg',id?'Usuario actualizado.':'Usuario creado.','success');
+        setTimeout(()=>{cerrarModal('modal-usuario');cargarUsuarios();},1000);
+    }catch(e){showMsg('usr-msg','Error de conexión.','error');}
+}
+async function toggleUsuario(id){
+    if(!validarAdmin()) return;
+    try{const r=await fetchConRol(`${API}/usuarios/${id}/toggle`,{method:'PUT'});if(manejar403(r)) return;}catch(e){}
+}
+
+function abrirModal(id){document.getElementById(id).classList.add('open');}
+function cerrarModal(id){document.getElementById(id).classList.remove('open');}
+function limpiarMsg(id){const el=document.getElementById(id);el.className='msg';el.textContent='';}
+function showMsg(id,txt,type){const el=document.getElementById(id);el.className='msg '+type;el.textContent=txt;}
+function fmtFecha(str){
+    if(!str) return '—';
+    const d=new Date(str);
+    return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+}
+function cerrarSesion(){sessionStorage.clear();window.location.href='/Inicio.html';}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+cargarDashboard();
+</script>
+</body>
+</html>
